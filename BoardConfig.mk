@@ -47,6 +47,7 @@ BOARD_FLASH_BLOCK_SIZE := 131072
 # Kernel
 BOARD_KERNEL_BASE     := 0x80000000
 BOARD_KERNEL_CMDLINE  := console=null androidboot.selinux=permissive
+BOARD_KERNEL_IMAGE_NAME := zImage
 BOARD_KERNEL_PAGESIZE := 2048
 
 TARGET_KERNEL_CONFIG := wp_daudioplus_kia_us_defconfig
