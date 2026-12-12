@@ -12,3 +12,8 @@ on init
 on boot
     write /sys/devices/dwc_otg/usb1/force_hub_reset 0
     write /sys/devices/dwc_otg/drdmode device
+
+service tcc_micomd /sbin/tcc_micomd
+    class default
+    user root
+    seclabel u:r:recovery:s0

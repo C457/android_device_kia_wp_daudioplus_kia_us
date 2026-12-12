@@ -8,6 +8,10 @@ import init.${ro.hardware}.hidden.rc
 #import init.${ro.hardware}.gpham.rc
 import init.daudio.opt.rc
 
+service tcc_micomd /system/bin/tcc_micomd
+    class core
+    user root
+
 on init
 	write /dev/ttyprintk "[booting debug] on init"
     # See storage config details at http://source.android.com/tech/storage/

@@ -82,6 +82,11 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/media/media_codecs.xml:system/etc/media_codecs.xml \
     $(LOCAL_PATH)/media/media_profiles.xml:system/etc/media_profiles.xml
 
+# MICOM heartbeat
+PRODUCT_PACKAGES += \
+    tcc_micomd \
+    tcc_micomd_recovery
+
 # Ramdisk
 PRODUCT_PACKAGES += \
     fstab.tcc897x \
