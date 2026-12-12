@@ -1,0 +1,2 @@
+# Telechips OMX uses recvfrom() while setting Android system properties.
+recvfrom: 1

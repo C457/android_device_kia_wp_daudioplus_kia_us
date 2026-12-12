@@ -1,2 +1,3 @@
 add_lunch_combo lineage_wp_daudioplus_kia_us-eng
+add_lunch_combo lineage_wp_daudioplus_kia_us-userdebug
 
