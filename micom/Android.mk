@@ -2,7 +2,7 @@ LOCAL_PATH := $(call my-dir)
 
 include $(CLEAR_VARS)
 LOCAL_MODULE := tcc_micomd
-LOCAL_SRC_FILES := micom_watchdog.c
+LOCAL_SRC_FILES := micomd.c
 LOCAL_CFLAGS := -Wall -Wextra -Werror
 include $(BUILD_EXECUTABLE)
 
