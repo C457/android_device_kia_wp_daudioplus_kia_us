@@ -264,6 +264,22 @@ static int send_periodic_alive(int fd)
     return write_all(fd, frame, sizeof(frame));
 }
 
+static int send_boot_mode_req(int fd)
+{
+    /* SystemService.requestBootMode: 0x8a -> 0x01, cmd 0x01 0x01 */
+    uint8_t frame[] = {0xff, 0x8a, 0x01, 0x01, 0x01, 0x01, 0x00, 0x01, 0};
+    frame[sizeof(frame) - 1] = checksum(frame, sizeof(frame) - 1);
+    return write_all(fd, frame, sizeof(frame));
+}
+
+static int send_variant_code_req(int fd)
+{
+    /* SystemService.requestVariantCode: 0x8a -> 0x01, cmd 0x01 0x17 */
+    uint8_t frame[] = {0xff, 0x8a, 0x01, 0x01, 0x01, 0x17, 0x00, 0x01, 0};
+    frame[sizeof(frame) - 1] = checksum(frame, sizeof(frame) - 1);
+    return write_all(fd, frame, sizeof(frame));
+}
+
 static int reply_alive(int fd, uint8_t counter)
 {
     // SYS_CPU_ALIVE_C_RESP: module 0x8a -> 1, one counter byte plus XOR.
@@ -668,9 +684,13 @@ static int serve(int fd, int ufd, int tfd, int bfd, int logfd,
     unsigned int replies = 0;
     unsigned int periodic = 0;
     unsigned int rx_logged = 0;
+    unsigned int raw_logged = 0;
     int64_t next_alive_ms = 0;
     int64_t partial_deadline_ms = 0;
     cs->force_send = 1;
+    if (send_boot_mode_req(fd) < 0 || send_variant_code_req(fd) < 0)
+        return -1;
+    dprintf(logfd, "<6>tcc_micomd: sent boot_mode (0x0101) + variant_code (0x0117) req\n");
     for (;;) {
         int64_t now_ms = monotonic_ms();
         if (now_ms >= next_alive_ms) {
@@ -723,6 +743,16 @@ static int serve(int fd, int ufd, int tfd, int bfd, int logfd,
                 errno = EIO;
             if (n <= 0)
                 return -1;
+            if (raw_logged < 10) {
+                ++raw_logged;
+                char hex[96];
+                size_t show = (size_t)n > 24 ? 24 : (size_t)n;
+                size_t off = 0;
+                for (size_t i = 0; i < show && off + 4 < sizeof(hex); ++i)
+                    off += (size_t)snprintf(hex + off, sizeof(hex) - off, "%02x ", buf[used + i]);
+                hex[off] = '\0';
+                dprintf(logfd, "<6>tcc_micomd: raw rx (%zd): %s\n", n, hex);
+            }
             used += (size_t)n;
             partial_deadline_ms = monotonic_ms() + 500;
         }
